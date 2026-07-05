@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Produits - Gestion de Stock</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        /* Styles spécifiques pour la liste des produits */
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+        
+        .table-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table-container table {
+            margin: 0;
+        }
+        
+        .table-container th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-action {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit {
+            background: #edf2f7;
+            color: #4a5568;
+        }
+        
+        .btn-edit:hover {
+            background: #667eea;
+            color: #fff;
+        }
+        
+        .btn-delete {
+            background: #fed7d7;
+            color: #e53e3e;
+        }
+        
+        .btn-delete:hover {
+            background: #e53e3e;
+            color: #fff;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 24px;
+        }
+        
+        .pagination button {
+            padding: 10px 16px;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            border-color: #667eea;
+            background: #667eea;
+            color: #fff;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination .page-info {
+            padding: 10px 16px;
+            color: #718096;
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 40px;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            color: #2d3748;
+            margin-bottom: 12px;
+        }
+        
+        .empty-state p {
+            color: #718096;
+            margin-bottom: 24px;
+        }
+        
+        .total-count {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .btn-add {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            border: none;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(72, 187, 120, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Messages -->
+        <div id="message-container"></div>
+
+        <!-- En-tête -->
+        <header class="product-header">
+            <div>
+                <h1 style="color: #fff; margin-bottom: 8px;">📋 Liste des Produits</h1>
+                <p style="color: rgba(255,255,255,0.85);">Gérez votre catalogue de produits</p>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <span class="total-count" id="total-count">0 produit(s)</span>
+                <a href="ajouterproduit.html" class="btn-add">➕ Nouveau Produit</a>
+                <a href="index.html" class="btn-primary" style="background: rgba(255,255,255,0.2);">← Tableau de Bord</a>
+                <button class="btn-refresh" onclick="chargerProduits()">
+                    <span id="refresh-icon">↻</span> Actualiser
+                </button>
+            </div>
+        </header>
+
+        <!-- Recherche -->
+        <div class="search-container">
+            <input type="text" id="search-input" class="search-input" placeholder="🔍 Rechercher un produit par nom ou description..." onkeyup="filterProducts()">
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Chargement des produits...</p>
+        </div>
+
+        <!-- Aucun produit -->
+        <div id="no-produits" class="card no-produits" style="display: none;">
+            <div class="empty-state">
+                <div class="empty-state-icon">📦</div>
+                <h3>Aucun produit trouvé</h3>
+                <p>Votre catalogue est vide. Ajoutez votre premier produit!</p>
+                <a href="ajouterproduit.html" class="btn-add">➕ Ajouter un produit</a>
+            </div>
+        </div>
+
+        <!-- Tableau des produits -->
+        <div id="table-container" class="table-container" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">#</th>
+                        <th>Nom du produit</th>
+                        <th>Description</th>
+                        <th style="width: 120px;">Prix</th>
+                        <th style="width: 100px;">Qty</th>
+                        <th style="width: 130px;">Statut</th>
+                    </tr>
+                </thead>
+                <tbody id="produits-tbody">
+                </tbody>
+            </table>
+            
+            <!-- Pagination -->
+            <div class="pagination">
+                <button id="prev-btn" onclick="changePage(-1)" disabled>← Précédent</button>
+                <span class="page-info" id="page-info">Page 1 sur 1</span>
+                <button id="next-btn" onclick="changePage(1)" disabled>Suivant →</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="app-footer">
+        <p>📦 Gère bien ton stock — gestion de stock simple, rapide et gratuite.</p>
+    </footer>
+
+    <script src="store.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // ==================== GESTION DE LA LISTE DES PRODUITS ====================
+        
+        let allProducts = [];
+        let filteredProducts = [];
+        let currentPage = 1;
+        const productsPerPage = 10;
+        
+        // Charger les produits (depuis localStorage via store.js)
+        function chargerProduits() {
+            showLoading(true);
+            try {
+                allProducts = Stock.getAll();
+                filteredProducts = [...allProducts];
+
+                showLoading(false);
+                updateTotalCount(allProducts.length);
+                renderProducts();
+                updatePagination();
+            } catch (error) {
+                showLoading(false);
+                console.error('Erreur:', error);
+                Messages.show('Erreur lors du chargement des produits', 'error');
+            }
+        }
+        
+        // Afficher/masquer le chargement
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            document.getElementById('table-container').style.display = show ? 'none' : 'none';
+            document.getElementById('no-produits').style.display = show ? 'none' : 'none';
+        }
+        
+        // Mettre à jour le compteur total
+        function updateTotalCount(total) {
+            document.getElementById('total-count').textContent = total + ' produit(s)';
+        }
+        
+        // Filtrer les produits
+        function filterProducts() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+            
+            if (!searchTerm) {
+                filteredProducts = [...allProducts];
+            } else {
+                filteredProducts = allProducts.filter(product => {
+                    return product.nom.toLowerCase().includes(searchTerm) || 
+                           (product.description && product.description.toLowerCase().includes(searchTerm));
+                });
+            }
+            
+            currentPage = 1;
+            renderProducts();
+            updatePagination();
+        }
+        
+        // Rendre les produits
+        function renderProducts() {
+            const tbody = document.getElementById('produits-tbody');
+            const tableContainer = document.getElementById('table-container');
+            const noProduits = document.getElementById('no-produits');
+            
+            if (filteredProducts.length === 0) {
+                tableContainer.style.display = 'none';
+                noProduits.style.display = 'block';
+                return;
+            }
+            
+            tableContainer.style.display = 'block';
+            noProduits.style.display = 'none';
+            
+            // Paginer
+            const startIndex = (currentPage - 1) * productsPerPage;
+            const endIndex = Math.min(startIndex + productsPerPage, filteredProducts.length);
+            const pageProducts = filteredProducts.slice(startIndex, endIndex);
+            
+            tbody.innerHTML = '';
+            
+            pageProducts.forEach((product, index) => {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-id', product.id);
+                
+                const statusBadge = getStatusBadge(product.quantite);
+                const globalIndex = startIndex + index + 1;
+                
+                tr.innerHTML = `
+                    <td>${globalIndex}</td>
+                    <td><strong class="product-name">${product.nom}</strong></td>
+                    <td>${product.description || '—'}</td>
+                    <td class="price">${formatPrice(product.prix)} CFA</td>
+                    <td class="quantity">${product.quantite}</td>
+                    <td>${statusBadge}</td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Obtenir le badge de statut
+        function getStatusBadge(quantity) {
+            let statusConfig;
+            
+            if (quantity === 0) {
+                statusConfig = { text: 'Épuisé', class: 'badge-danger' };
+            } else if (quantity < 5) {
+                statusConfig = { text: 'Stock faible', class: 'badge-warning' };
+            } else {
+                statusConfig = { text: 'En stock', class: 'badge-success' };
+            }
+            
+            return '<span class="badge ' + statusConfig.class + '">' + statusConfig.text + '</span>';
+        }
+        
+        // Formater le prix
+        function formatPrice(price) {
+            return new Intl.NumberFormat('fr-FR').format(price);
+        }
+        
+        // Mettre à jour la pagination
+        function updatePagination() {
+            const totalPages = Math.max(1, Math.ceil(filteredProducts.length / productsPerPage));
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const pageInfo = document.getElementById('page-info');
+            
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+            pageInfo.textContent = 'Page ' + currentPage + ' sur ' + totalPages;
+        }
+        
+        // Changer de page
+        function changePage(direction) {
+            const totalPages = Math.max(1, Math.ceil(filteredProducts.length / productsPerPage));
+            const newPage = currentPage + direction;
+            
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                renderProducts();
+                updatePagination();
+                
+                // Remonter en haut du tableau
+                document.getElementById('table-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier les messages URL
+            var urlParams = new URLSearchParams(window.location.search);
+            var messageType = urlParams.get('msg_type');
+            var messageText = urlParams.get('msg');
+            
+            if (messageText) {
+                Messages.show(messageText, messageType === 'success' ? 'success' : 'error');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            
+            // Charger les produits
+            chargerProduits();
+        });
+        
+        // Raccourci clavier pour rechercher
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+F pour Focus sur la recherche
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('search-input').focus();
+            }
+            
+            // Ctrl+R pour actualiser
+            if ((e.ctrlKey && e.key === 'r') || e.key === 'F5') {
+                e.preventDefault();
+                chargerProduits();
+            }
+        });
+    </script>
+</body>
+</html>

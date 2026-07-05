@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter un Produit - Gestion de Stock</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        /* Styles spécifiques pour l'ajout de produit */
+        .add-product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .form-card h2 {
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #2d3748;
+            border-bottom: 3px solid;
+            border-image: linear-gradient(90deg, #667eea, #764ba2) 1;
+            display: inline-block;
+            width: 100%;
+            padding-bottom: 12px;
+        }
+        
+        .form-card form {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-card label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .form-card input,
+        .form-card textarea {
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: #ffffff;
+            transition: all 0.3s ease;
+            outline: none;
+            color: #2d3748;
+            width: 100%;
+            font-family: 'Poppins', Arial, sans-serif;
+        }
+        
+        .form-card input:focus,
+        .form-card textarea:focus {
+            border-color: #667eea;
+            background: #fafbff;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .form-card input::placeholder,
+        .form-card textarea::placeholder {
+            color: #a0aec0;
+        }
+        
+        .form-card textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .btn-submit {
+            flex: 1;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -5px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .btn-cancel {
+            padding: 16px 24px;
+            background: #edf2f7;
+            border: 2px solid #e2e8f0;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-cancel:hover {
+            background: #e2e8f0;
+            border-color: #cbd5e0;
+        }
+        
+        .info-box {
+            padding: 16px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #fff5f7 100%);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .info-box p {
+            margin: 0;
+            color: #4a5568;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .info-box strong {
+            color: #667eea;
+        }
+        
+        .success-animation {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .success-animation h3 {
+            color: #48bb78;
+            margin-bottom: 12px;
+        }
+        
+        .success-animation p {
+            color: #718096;
+            margin-bottom: 24px;
+        }
+        
+        .form-hint {
+            font-size: 0.8rem;
+            color: #a0aec0;
+            margin-top: 4px;
+        }
+        
+        .error-field {
+            border-color: #f56565 !important;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Messages -->
+        <div id="message-container"></div>
+
+        <!-- En-tête -->
+        <header class="add-product-header">
+            <div>
+                <h1 style="color: #fff; margin-bottom: 8px;">➕ Ajouter un Produit</h1>
+                <p style="color: rgba(255,255,255,0.85);">Ajoutez un nouveau produit à votre catalogue</p>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <a href="listeproduit.html" class="btn-primary" style="background: rgba(255,255,255,0.2);">← Liste des produits</a>
+                <a href="index.html" class="btn-primary" style="background: rgba(255,255,255,0.2);">📊 Tableau de Bord</a>
+            </div>
+        </header>
+
+        <!-- Loading -->
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Ajout du produit en cours...</p>
+        </div>
+
+        <!-- Formulaire -->
+        <div id="form-container" class="form-card">
+            <h2>📦 Nouveau Produit</h2>
+            
+            <div class="info-box">
+                <p><strong>💡 Conseil:</strong> Remplissez tous les champs obligatoires (*). Le prix doit être positif et la quantité ne peut pas être négative.</p>
+            </div>
+            
+            <form id="produit-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nom">Nom du produit *</label>
+                        <input type="text" id="nom" name="nom" placeholder="Ex: Ordinateur Portable" required>
+                        <p class="form-hint">Nom qui apparaîtra dans le catalogue</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prix">Prix (CFA) *</label>
+                        <input type="number" id="prix" name="prix" placeholder="Ex: 150000" min="1" step="1" required>
+                        <p class="form-hint">Prix unitaire en francs CFA</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" placeholder="Décrivez les caractéristiques du produit... (optionnel)"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quantite">Quantité en stock *</label>
+                        <input type="number" id="quantite" name="quantite" placeholder="Ex: 10" min="0" value="0" required>
+                        <p class="form-hint">Nombre d'unités disponibles (0 = épuisé)</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categorie">Catégorie</label>
+                        <input type="text" id="categorie" name="categorie" placeholder="Ex: Électronique">
+                        <p class="form-hint">Catégorie du produit (optionnel)</p>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="window.location.href='listeproduit.html'">✕ Annuler</button>
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        ➕ Ajouter le produit
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Succès -->
+        <div id="success-container" class="form-card" style="display: none;">
+            <div class="success-animation">
+                <div class="success-icon">✅</div>
+                <h3>Produit ajouté avec succès!</h3>
+                <p>Le produit a été enregistré dans votre catalogue.</p>
+                <div style="display: flex; gap: 12px; justify-content: center;">
+                    <a href="listeproduit.html" class="btn-primary">📋 Voir la liste</a>
+                    <button class="btn-submit" onclick="resetForm()">➕ Ajouter un autre</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="app-footer">
+        <p>📦 Gère bien ton stock — gestion de stock simple, rapide et gratuite.</p>
+    </footer>
+
+    <script src="store.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // ==================== GESTION DE L'AJOUT DE PRODUIT ====================
+        
+        let isSubmitting = false;
+        
+        // Validation du formulaire
+        function validateForm() {
+            const nom = document.getElementById('nom');
+            const prix = document.getElementById('prix');
+            const quantite = document.getElementById('quantite');
+            
+            let isValid = true;
+            
+            // Réinitialiser les erreurs
+            [nom, prix, quantite].forEach(field => {
+                field.classList.remove('error-field');
+                const errorMsg = field.parentElement.querySelector('.error-message');
+                if (errorMsg) errorMsg.remove();
+            });
+            
+            // Valider le nom
+            if (!nom.value.trim()) {
+                showFieldError(nom, 'Le nom est obligatoire');
+                isValid = false;
+            }
+            
+            // Valider le prix
+            if (!prix.value || parseFloat(prix.value) <= 0) {
+                showFieldError(prix, 'Le prix doit être positif');
+                isValid = false;
+            }
+            
+            // Valider la quantité
+            if (quantite.value === '' || parseInt(quantite.value) < 0) {
+                showFieldError(quantite, 'La quantité ne peut pas être négative');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // Afficher une erreur de champ
+        function showFieldError(field, message) {
+            field.classList.add('error-field');
+            const errorDiv = document.createElement('p');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            field.parentElement.appendChild(errorDiv);
+        }
+        
+        // Soumettre le formulaire
+        document.getElementById('produit-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (isSubmitting) return;
+            
+            // Valider le formulaire
+            if (!validateForm()) {
+                return;
+            }
+            
+            isSubmitting = true;
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Ajout en cours...';
+
+            // Préparer les données
+            const formData = {
+                nom: document.getElementById('nom').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                prix: parseFloat(document.getElementById('prix').value),
+                quantite: parseInt(document.getElementById('quantite').value),
+                categorie: document.getElementById('categorie').value.trim()
+            };
+
+            // Enregistrer localement (localStorage via store.js)
+            try {
+                Stock.create(formData);
+                showSuccess();
+            } catch (error) {
+                console.error('Erreur:', error);
+                Messages.show('Erreur lors de l\'enregistrement du produit', 'error');
+            } finally {
+                isSubmitting = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = '➕ Ajouter le produit';
+            }
+        });
+        
+        // Afficher le message de succès
+        function showSuccess() {
+            document.getElementById('form-container').style.display = 'none';
+            document.getElementById('success-container').style.display = 'block';
+        }
+        
+        // Réinitialiser le formulaire
+        function resetForm() {
+            document.getElementById('produit-form').reset();
+            document.getElementById('form-container').style.display = 'block';
+            document.getElementById('success-container').style.display = 'none';
+        }
+        
+        // Vérifier les messages URL
+        document.addEventListener('DOMContentLoaded', function() {
+            var urlParams = new URLSearchParams(window.location.search);
+            var messageType = urlParams.get('msg_type');
+            var messageText = urlParams.get('msg');
+            
+            if (messageText) {
+                Messages.show(messageText, messageType === 'success' ? 'success' : 'error');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        });
+        
+        // Raccourci clavier
+        document.addEventListener('keydown', function(e) {
+            // Échap pour naviguer vers la liste
+            if (e.key === 'Escape') {
+                window.location.href = 'listeproduit.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestion des Produits - Gestion de Stock</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    /* Styles spécifiques pour la page de gestion des produits */
+    .product-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .search-container {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 14px 20px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+    }
+
+    .table-container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-container th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .product-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      color: #4a5568;
+      background: #edf2f7;
+    }
+
+    .btn-action:hover {
+      background: #667eea;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #fed7d7;
+      color: #e53e3e;
+    }
+
+    .btn-danger:hover {
+      background: #e53e3e;
+      color: #fff;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 24px;
+    }
+
+    .pagination button {
+      padding: 10px 16px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      color: #4a5568;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      border-color: #667eea;
+      background: #667eea;
+      color: #fff;
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination .page-info {
+      padding: 10px 16px;
+      color: #718096;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 40px;
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+      color: #2d3748;
+      margin-bottom: 12px;
+    }
+
+    .empty-state p {
+      color: #718096;
+      margin-bottom: 24px;
+    }
+
+    .btn-add {
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(72, 187, 120, 0.4);
+    }
+
+    .form-inline {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .form-inline label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 20px;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.25);
+      padding: 24px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      animation: slideIn 0.3s ease;
+    }
+
+    .modal h3 {
+      margin-bottom: 16px;
+      color: #2d3748;
+      font-size: 1.2rem;
+    }
+
+    .modal .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-secondary {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      color: #4a5568;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .btn-primary-2 {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      cursor: pointer;
+      font-weight: 700;
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary-2:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary-2:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .badge {
+      white-space: nowrap;
+    }
+
+    @media (max-width: 720px) {
+      .form-inline { grid-template-columns: 1fr; }
+      .product-header { flex-direction: column; align-items: stretch; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="message-container"></div>
+
+    <header class="product-header">
+      <div>
+        <h1 style="color: #fff; margin-bottom: 8px;">🛠️ Gestion des Produits</h1>
+        <p style="color: rgba(255,255,255,0.85);">Mettre à jour ou supprimer les produits déjà ajoutés</p>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap: wrap;">
+        <a href="index.html" class="btn-primary" style="background: rgba(255,255,255,0.2);">📊 Tableau de bord</a>
+        <a href="listeproduit.html" class="btn-primary" style="background: rgba(255,255,255,0.2);">📋 Liste</a>
+        <a href="ajouterproduit.html" class="btn-add">➕ Nouveau</a>
+        <button class="btn-refresh" type="button" id="refresh-btn" onclick="chargerProduits()">
+          <span id="refresh-icon">↻</span> Actualiser
+        </button>
+      </div>
+    </header>
+
+    <div class="search-container">
+      <input type="text" id="search-input" class="search-input" placeholder="🔍 Rechercher par nom ou description..." onkeyup="filterProducts()" />
+    </div>
+
+    <div id="loading" class="loading" style="display:none;">Chargement...</div>
+
+    <div id="no-produits" class="card no-produits" style="display:none;">
+      <div class="empty-state">
+        <div class="empty-state-icon">📦</div>
+        <h3>Aucun produit</h3>
+        <p>Ajoutez un produit pour commencer.</p>
+        <a href="ajouterproduit.html" class="btn-add">➕ Ajouter un produit</a>
+      </div>
+    </div>
+
+    <div id="table-container" class="table-container" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:60px;">#</th>
+            <th>Nom</th>
+            <th>Description</th>
+            <th style="width:120px;">Prix</th>
+            <th style="width:100px;">Qty</th>
+            <th style="width:130px;">Statut</th>
+            <th style="width:220px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="produits-tbody"></tbody>
+      </table>
+
+      <div class="pagination">
+        <button id="prev-btn" onclick="changePage(-1)" disabled>← Précédent</button>
+        <span class="page-info" id="page-info">Page 1 sur 1</span>
+        <button id="next-btn" onclick="changePage(1)" disabled>Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal édition -->
+  <div class="modal-overlay" id="edit-modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>✏️ Modifier le produit</h3>
+
+      <div class="form-inline">
+        <div>
+          <label for="edit-nom">Nom *</label>
+          <input id="edit-nom" type="text" class="search-input" placeholder="Nom" />
+        </div>
+        <div>
+          <label for="edit-prix">Prix (CFA) *</label>
+          <input id="edit-prix" type="number" class="search-input" placeholder="Prix" min="1" step="1" />
+        </div>
+        <div>
+          <label for="edit-quantite">Quantité (stock) *</label>
+          <input id="edit-quantite" type="number" class="search-input" placeholder="Qty" min="0" step="1" />
+        </div>
+        <div>
+          <label for="edit-description">Description</label>
+          <input id="edit-description" type="text" class="search-input" placeholder="Description" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" type="button" onclick="closeEditModal()">Annuler</button>
+        <button class="btn-primary-2" type="button" id="edit-save-btn" onclick="saveEdit()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>📦 Gère bien ton stock — gestion de stock simple, rapide et gratuite.</p>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // ==================== GESTION EDIT/SUPPR ====================
+    let allProducts = [];
+    let filteredProducts = [];
+    let currentPage = 1;
+    const productsPerPage = 10;
+
+    let editingProductId = null;
+    let isSavingEdit = false;
+
+    function showLoading(show) {
+      const loading = document.getElementById('loading');
+      if (loading) loading.style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('table-container').style.display = 'none';
+        document.getElementById('no-produits').style.display = 'none';
+      }
+    }
+
+    function filterProducts() {
+      const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+      if (!searchTerm) {
+        filteredProducts = [...allProducts];
+      } else {
+        filteredProducts = allProducts.filter(p => {
+          const nom = (p.nom || '').toLowerCase();
+          const desc = (p.description || '').toLowerCase();
+          return nom.includes(searchTerm) || desc.includes(searchTerm);
+        });
+      }
+      currentPage = 1;
+      renderProducts();
+      updatePagination();
+    }
+
+    function formatPrice(price) {
+      return new Intl.NumberFormat('fr-FR').format(price);
+    }
+
+    function getStatusBadge(quantity) {
+      let statusConfig;
+      if (quantity === 0) statusConfig = { text: 'Épuisé', class: 'badge-danger' };
+      else if (quantity < 5) statusConfig = { text: 'Stock faible', class: 'badge-warning' };
+      else statusConfig = { text: 'En stock', class: 'badge-success' };
+      return '<span class="badge ' + statusConfig.class + '">' + statusConfig.text + '</span>';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function renderProducts() {
+      const tbody = document.getElementById('produits-tbody');
+      const tableContainer = document.getElementById('table-container');
+      const noProduits = document.getElementById('no-produits');
+
+      if (filteredProducts.length === 0) {
+        if (tableContainer) tableContainer.style.display = 'none';
+        if (noProduits) noProduits.style.display = 'block';
+        return;
+      }
+
+      if (tableContainer) tableContainer.style.display = 'block';
+      if (noProduits) noProduits.style.display = 'none';
+
+      const startIndex = (currentPage - 1) * productsPerPage;
+      const endIndex = Math.min(startIndex + productsPerPage, filteredProducts.length);
+      const pageProducts = filteredProducts.slice(startIndex, endIndex);
+
+      tbody.innerHTML = '';
+
+      pageProducts.forEach((product, idx) => {
+        const tr = document.createElement('tr');
+        const globalIndex = startIndex + idx + 1;
+
+        tr.innerHTML = `
+          <td>${globalIndex}</td>
+          <td><strong>${escapeHtml(product.nom || '')}</strong></td>
+          <td>${escapeHtml(product.description || '—')}</td>
+          <td>${formatPrice(product.prix)} CFA</td>
+          <td>${product.quantite}</td>
+          <td>${getStatusBadge(Number(product.quantite))}</td>
+          <td>
+            <div class="product-actions">
+              <button class="btn-action" type="button" onclick="openEditModal(${product.id})">✏️ Modifier</button>
+              <button class="btn-action btn-danger" type="button" onclick="confirmDelete(${product.id})">🗑️ Supprimer</button>
+            </div>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updatePagination() {
+      const totalPages = Math.max(1, Math.ceil(filteredProducts.length / productsPerPage));
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const pageInfo = document.getElementById('page-info');
+      if (prevBtn) prevBtn.disabled = currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+      if (pageInfo) pageInfo.textContent = 'Page ' + currentPage + ' sur ' + totalPages;
+    }
+
+    function changePage(direction) {
+      const totalPages = Math.max(1, Math.ceil(filteredProducts.length / productsPerPage));
+      const newPage = currentPage + direction;
+      if (newPage >= 1 && newPage <= totalPages) {
+        currentPage = newPage;
+        renderProducts();
+        updatePagination();
+        document.getElementById('table-container')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Charger les produits (depuis localStorage via store.js)
+    function chargerProduits() {
+      showLoading(true);
+      try {
+        allProducts = Stock.getAll();
+        filteredProducts = [...allProducts];
+        showLoading(false);
+        renderProducts();
+        updatePagination();
+        spinRefreshIcon?.();
+      } catch (e) {
+        showLoading(false);
+        console.error(e);
+        Messages.show('Erreur lors du chargement des produits', 'error');
+      }
+    }
+
+    function openEditModal(productId) {
+      const product = allProducts.find(p => String(p.id) === String(productId));
+      if (!product) return;
+
+      editingProductId = productId;
+      document.getElementById('edit-nom').value = product.nom || '';
+      document.getElementById('edit-prix').value = product.prix ?? '';
+      document.getElementById('edit-quantite').value = product.quantite ?? 0;
+      document.getElementById('edit-description').value = product.description || '';
+
+      const overlay = document.getElementById('edit-modal-overlay');
+      if (overlay) overlay.classList.add('active');
+    }
+
+    function closeEditModal() {
+      editingProductId = null;
+      const overlay = document.getElementById('edit-modal-overlay');
+      if (overlay) overlay.classList.remove('active');
+    }
+
+    function validateEditForm() {
+      const nom = document.getElementById('edit-nom').value.trim();
+      const prix = Number(document.getElementById('edit-prix').value);
+      const quantite = Number(document.getElementById('edit-quantite').value);
+
+      if (!nom) return 'Le nom est obligatoire';
+      if (!Number.isFinite(prix) || prix <= 0) return 'Le prix doit être positif';
+      if (!Number.isFinite(quantite) || quantite < 0) return 'La quantité ne peut pas être négative';
+
+      return null;
+    }
+
+    function saveEdit() {
+      if (isSavingEdit) return;
+      const error = validateEditForm();
+      if (error) {
+        Messages.show(error, 'error');
+        return;
+      }
+
+      if (editingProductId == null) return;
+
+      isSavingEdit = true;
+      const btn = document.getElementById('edit-save-btn');
+      if (btn) btn.disabled = true;
+
+      const payload = {
+        nom: document.getElementById('edit-nom').value.trim(),
+        description: document.getElementById('edit-description').value.trim(),
+        prix: Number(document.getElementById('edit-prix').value),
+        quantite: Number(document.getElementById('edit-quantite').value)
+      };
+
+      try {
+        const updated = Stock.update(editingProductId, payload);
+        if (updated) {
+          Messages.show('Produit modifié avec succès', 'success');
+          closeEditModal();
+          chargerProduits();
+        } else {
+          Messages.show('Erreur: produit introuvable', 'error');
+        }
+      } catch (e) {
+        console.error(e);
+        Messages.show('Erreur lors de la modification', 'error');
+      } finally {
+        isSavingEdit = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function confirmDelete(productId) {
+      if (!confirm('Supprimer ce produit ? Cette action est irréversible.')) return;
+
+      try {
+        if (Stock.remove(productId)) {
+          Messages.show('Produit supprimé', 'success');
+          chargerProduits();
+        } else {
+          Messages.show('Erreur: impossible de supprimer', 'error');
+        }
+      } catch (e) {
+        console.error(e);
+        Messages.show('Erreur lors de la suppression', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const messageType = urlParams.get('msg_type');
+      const messageText = urlParams.get('msg');
+      if (messageText) {
+        Messages.show(messageText, messageType === 'success' ? 'success' : 'error');
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
+      chargerProduits();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey && e.key === 'f') {
+        e.preventDefault();
+        document.getElementById('search-input')?.focus();
+      }
+      if (e.key === 'Escape') {
+        const overlay = document.getElementById('edit-modal-overlay');
+        if (overlay?.classList.contains('active')) closeEditModal();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Gestion de Stock</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>GERER VOTRE STOCK EN TOUTE SECURITE</h1>
+                <p>Suiver vos entrer et sorti n'importe ou et n'importe quand</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-refresh" onclick="refreshDashboard()">
+                    <span id="refresh-icon">↻</span> Actualiser
+                </button>
+                <a href="produit.html" class="btn-primary">Gérer les produits →</a>
+            </div>
+        </header>
+
+        <!-- Messages -->
+        <div id="message-container"></div>
+
+        <!-- Cartes statistiques dynamiques -->
+        <section class="dashboard-stats" id="stats-grid">
+            <div class="stat-card" data-animate="slide-up" style="--delay: 0">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="total-produits">0</span>
+                    <span class="stat-label">Produits total</span>
+                </div>
+                <div class="stat-trend positive">
+                    <span class="trend-icon">↑</span> Total en catalogue
+                </div>
+            </div>
+
+            <div class="stat-card" data-animate="slide-up" style="--delay: 1">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="valeur-stock">0</span>
+                    <span class="stat-label">Valeur du stock</span>
+                </div>
+                <div class="stat-trend neutral">
+                    <span class="trend-icon">$</span> Francs CFA
+                </div>
+            </div>
+
+            <div class="stat-card" data-animate="slide-up" style="--delay: 2">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="en-stock">0</span>
+                    <span class="stat-label">En stock</span>
+                </div>
+                <div class="stat-trend positive">
+                    <span class="trend-icon">✓</span> Disponibles
+                </div>
+            </div>
+
+            <div class="stat-card warning" data-animate="slide-up" style="--delay: 3">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stock-faible">0</span>
+                    <span class="stat-label">Stock faible</span>
+                </div>
+                <div class="stat-trend warning">
+                    <span class="trend-icon">!</span> À commander
+                </div>
+            </div>
+
+            <div class="stat-card danger" data-animate="slide-up" style="--delay: 4">
+                <div class="stat-icon">❌</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="epuise">0</span>
+                    <span class="stat-label">Épuisés</span>
+                </div>
+                <div class="stat-trend danger">
+                    <span class="trend-icon">✗</span> Rupture
+                </div>
+            </div>
+        </section>
+
+        <!-- Graphique et activité récente -->
+        <section class="dashboard-content">
+            <div class="card activity-card" data-animate="slide-up" style="--delay: 5">
+                <h3>📈 Activité récente</h3>
+                <div class="activity-list" id="activity-list">
+                    <div class="activity-empty">
+                        <p>Aucune activité récente</p>
+                        <small>Les dernières actions apparaîtront ici</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card quick-actions" data-animate="slide-up" style="--delay: 6">
+                <h3>⚡ Accès rapide</h3>
+                <div class="action-buttons">
+                    <a href="ajouterproduit.html" class="action-btn">
+                        <span class="action-icon">➕</span>
+                        <span>Ajouter un produit</span>
+                    </a>
+                    <a href="listeproduit.html" class="action-btn">
+                        <span class="action-icon">📋</span>
+                        <span>Voir la liste</span>
+                    </a>
+                    <button class="action-btn" onclick="exportData()">
+                        <span class="action-icon">📥</span>
+                        <span>Exporter</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading overlay -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="spinner"></div>
+            <p>Chargement des données...</p>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>📦 Gère bien ton stock — gestion de stock simple, rapide et gratuite.</p>
+    </footer>
+
+    <script src="store.js"></script>
+    <script src="script.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
